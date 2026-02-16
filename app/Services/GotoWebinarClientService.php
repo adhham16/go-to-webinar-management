@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\Registrant;
 use App\Models\Webinar;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
@@ -113,16 +114,48 @@ class GotoWebinarClientService
     }
 
     // Register participant
-    public function createRegistrant(string $webinarKey, array $participant): array
+    public function createRegistrant(string $webinarKey, Registrant $registrant): array
     {
+        $data = $this->registrantDTO($registrant);
+
         try {
-            $response = $this->http->post("webinars/{$webinarKey}/registrants", [
-                'json' => $participant
-            ]);
-            return json_decode($response->getBody()->getContents(), true);
+            $response = $this->http->post(
+                "organizers/{$this->organizerKey}/webinars/{$webinarKey}/registrants",
+                [
+                    'headers' => [
+                        'Authorization' => "Bearer {$this->accessToken}",
+                        'Content-Type' => 'application/json',
+                        'Accept' => 'application/json',
+                    ],
+                    'json' => $data, // <<< important
+                ]
+            );
+            $response = json_decode($response->getBody()->getContents(), true);
+            return $response;
 
         } catch (GuzzleException $e) {
-            throw new RuntimeException('GoToWebinar API error: ' . $e->getMessage());
+            throw new \RuntimeException('GoToWebinar API error: ' . $e->getMessage());
+        }
+    }
+    public function deleteRegistrant(string $webinarKey, Registrant $registrant)
+    {
+
+        try {
+            $response = $this->http->delete(
+                "organizers/{$this->organizerKey}/webinars/{$webinarKey}/registrants/{$registrant->registrant_key}",
+                [
+                    'headers' => [
+                        'Authorization' => "Bearer {$this->accessToken}",
+                        'Content-Type' => 'application/json',
+                        'Accept' => 'application/json',
+                    ]
+                ]
+            );
+            $response = json_decode($response->getBody()->getContents(), true);
+            return $response;
+
+        } catch (GuzzleException $e) {
+            throw new \RuntimeException('GoToWebinar API error: ' . $e->getMessage());
         }
     }
 
@@ -169,6 +202,13 @@ class GotoWebinarClientService
                 'endTime' => $endTime,
                 ]
             ]
+        ];
+    }
+    public function registrantDTO(Registrant $registrant){
+        return [
+            'firstName' => $registrant->first_name,
+            'lastName' => $registrant->last_name,
+            'email' => $registrant->email,
         ];
     }
 

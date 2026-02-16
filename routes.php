@@ -37,7 +37,7 @@ $webinarRepo = new WebinarRepository($db);
 $gotoService = new \App\Services\GotoWebinarClientService($_ENV['GO_TO_CLIENT_ID'], $_ENV['GO_TO_CLIENT_SECRET'], $_ENV['GO_TO_BASIC_TOKEN'], $_ENV['GO_TO_PAT'], $_ENV['GO_TO_ORGANIZER_KEY']);
 $webinarService = new WebinarService($webinarRepo, $gotoService);
 $registrantRepo = new RegistrantRepository($db);
-$registrantService = new \App\Services\RegistrantService($registrantRepo,$gotoService);
+$registrantService = new \App\Services\RegistrantService($registrantRepo,$gotoService,$webinarRepo);
 // Controllers
 $controllers = [
     'WebinarController' => new WebinarController($webinarService),
