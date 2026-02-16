@@ -1,25 +1,6 @@
 <!DOCTYPE html>
 <html>
-<head>
-    <title>GoToWebinar PHP Integration</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            margin: 40px;
-        }
-        h2 {
-            border-bottom: 1px solid #ccc;
-            padding-bottom: 5px;
-        }
-        code {
-            background: #f4f4f4;
-            padding: 4px 6px;
-            display: block;
-            margin: 10px 0;
-        }
-    </style>
-</head>
+
 
 <body>
 
